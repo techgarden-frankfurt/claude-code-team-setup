@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+*.log
+
+# Secrets never go into the repository
+.env
+.env.*
+!.env.example
+secrets/
+
+# Personal Claude Code files (team files in .claude/ ARE committed)
+.claude/settings.local.json
+CLAUDE.local.md

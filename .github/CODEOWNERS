@@ -1,0 +1,11 @@
+# Every PR needs approval from a human code owner (enforced by branch protection).
+# Template: replace <org>/<team> with your organisation's teams and uncomment.
+# Kept commented so this public example never pings a real GitHub team.
+
+# *                   @<org>/<dev-team>
+
+# Changes to AI guardrails and CI affect the whole team: two sets of eyes.
+# /.claude/           @<org>/<dev-team> @<org>/<security-team>
+# /.mcp.json          @<org>/<dev-team> @<org>/<security-team>
+# /.github/           @<org>/<dev-team> @<org>/<security-team>
+# /CLAUDE.md          @<org>/<dev-team>
