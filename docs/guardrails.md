@@ -1,7 +1,17 @@
 # Guardrails
 
 The guardrails are layered. Each layer catches what the one before misses; none of them is
-sufficient alone. The principle: **make the safe path the default and the dangerous path
+sufficient alone.
+
+**Hooks and Bash permission rules are not a security boundary.** They catch mistakes and
+known-bad commands, but anyone — or any prompt — determined to get around them can. What
+Bash commands and their subprocesses can actually reach is decided only by the sandbox
+(layer 4), and only as long as its escape hatches stay closed (`excludedCommands`,
+`allowUnsandboxedCommands`). The sandbox does not cover the built-in Read and Edit tools;
+for those, the `Read(…)`/`Edit(…)` deny rules are the enforcement. The remote is protected
+by CI and branch protection (layer 5), not by anything on a developer machine.
+
+The principle: **make the safe path the default and the dangerous path
 impossible or explicit** — without making Claude so restricted that people turn it off.
 
 | Layer                     | Where                               | Catches                                  | Bypassable?                  |
@@ -20,10 +30,15 @@ never carve an exception out of a deny rule.
 
 **Deny** — things Claude must never do, even when asked:
 
-- Read `.env` variants, `secrets/**`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `~/.config/gh`.
-  `.env.example` stays readable: it holds names, not values.
-- Edit `.env` and `.github/workflows/**` — CI is the referee; the player does not rewrite
-  the rules. Workflow changes are made by a human.
+- Read and Edit `.env` variants (`.env`, `.env.local`, `.env.*.local`, `.env.development`,
+  `.env.dev`, `.env.test`, `.env.production`, `.env.prod`, `.env.staging`). Each variant is
+  listed explicitly: a catch-all `.env.*` would also deny `.env.example`, and an allow rule
+  cannot carve it back out. `.env.example` stays readable and editable: it holds names, not
+  values. Unlisted names such as `.env.qa` are caught only by the hooks for Bash and Edit,
+  not for Read — add them here when a project introduces one.
+- Read `secrets/**`, `*.pem`, `*.key`, `~/.ssh`, `~/.aws`, `~/.config/gh`.
+- Edit `.github/workflows/**` — CI is the referee; the player does not rewrite the rules.
+  Workflow changes are made by a human.
 - `git push --force`, `sudo`, `npm run deploy`.
 
 **Ask** — legitimate, but with consequences outside the working tree: `git push`,
@@ -49,11 +64,18 @@ anyway; they belong in user or managed settings.
 `guard-bash.mjs` (matcher `Bash`) inspects the whole command line and blocks:
 
 - recursive deletes of `/`, `~`, `..`, `*`
-- any force push (`--force`, `-f`, `--force-with-lease`, `+refspec`), anywhere in the command
+- any force push (`--force`, `-f`, `--force-with-lease`, `+refspec`), anywhere in the
+  command, also with global git options in between (`git -C dir push -f`)
+- pushes that delete remote branches: `--delete`/`-d`, `origin :branch`, `--mirror`,
+  `--prune`
 - `curl … | sh` and `wget … | bash`
-- any reference to `.env` files except `.env.example` (`cat`, `grep`, `source`, …)
+- any reference to `.env` files except `.env.example` (`cat`, `grep`, `source`, `.env*`, …)
 - `sudo`, deploy commands (`npm run deploy`, `terraform apply`, `kubectl apply`, `helm …`)
 - `--no-verify` on commit/push
+
+What it deliberately does not catch — `sh -c`, variables, aliases, `cat .en?`,
+`grep -r TOKEN .` — is listed at the top of `guard-bash.mjs`. Chasing those with ever more
+complex regexes would mainly produce false positives; the sandbox covers them instead.
 
 `guard-secrets.mjs` (matcher `Write|Edit`) blocks writes to `.env` files and content that
 looks like a credential: AWS keys, GitHub tokens, Anthropic keys, Slack tokens, private key
