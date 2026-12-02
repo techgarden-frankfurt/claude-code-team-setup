@@ -21,6 +21,8 @@ export interface NewTask {
 export interface TaskPatch {
   title?: string;
   status?: TaskStatus;
+  /** `null` clears the due date. */
+  dueDate?: string | null;
 }
 
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: string[] };

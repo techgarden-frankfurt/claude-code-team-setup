@@ -76,14 +76,17 @@ Then try:
 
 ### The service
 
-| Method | Path                 | Notes                                                        |
-| ------ | -------------------- | ------------------------------------------------------------ |
-| GET    | `/health`            |                                                              |
-| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done`               |
-| POST   | `/tasks`             | `{ "title": "…", "status"?: "…", "dueDate"?: "YYYY-MM-DD" }` |
-| GET    | `/tasks/:id`         |                                                              |
-| PATCH  | `/tasks/:id`         | `title` and/or `status`                                      |
-| DELETE | `/tasks/:id`         |                                                              |
+| Method | Path                 | Notes                                                            |
+| ------ | -------------------- | ---------------------------------------------------------------- |
+| GET    | `/health`            |                                                                  |
+| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done`                   |
+| POST   | `/tasks`             | `{ "title": "…", "status"?: "…", "dueDate"?: "YYYY-MM-DD" }`     |
+| GET    | `/tasks/:id`         |                                                                  |
+| PATCH  | `/tasks/:id`         | any of `title`, `status`, `dueDate`; `"dueDate": null` clears it |
+| DELETE | `/tasks/:id`         |                                                                  |
+
+`dueDate` is a calendar date (`YYYY-MM-DD`, past dates allowed). A task without one has no
+`dueDate` field in responses. `null` is accepted only on PATCH, to clear the date.
 
 ### CI setup
 

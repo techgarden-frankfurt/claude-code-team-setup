@@ -42,7 +42,7 @@ function isDueDate(value: unknown): value is string {
 // Each parser lists its own keys, so a field one endpoint does not support yet is
 // rejected there instead of being accepted and silently dropped.
 const NEW_TASK_KEYS = ['title', 'status', 'dueDate'];
-const PATCH_KEYS = ['title', 'status'];
+const PATCH_KEYS = ['title', 'status', 'dueDate'];
 
 function rejectUnknownKeys(
   input: Record<string, unknown>,
@@ -83,8 +83,13 @@ export function parseTaskPatch(input: unknown): Result<TaskPatch> {
     if (isStatus(input.status)) patch.status = input.status;
     else errors.push(`status must be one of: ${TASK_STATUSES.join(', ')}`);
   }
+  if ('dueDate' in input) {
+    // null is the only way to clear a due date; POST has nothing to clear and rejects it.
+    if (input.dueDate === null || isDueDate(input.dueDate)) patch.dueDate = input.dueDate;
+    else errors.push(DUE_DATE_ERROR);
+  }
   if (errors.length === 0 && Object.keys(patch).length === 0) {
-    errors.push('patch must contain title or status');
+    errors.push('patch must contain title, status or dueDate');
   }
   return errors.length > 0 ? { ok: false, errors } : { ok: true, value: patch };
 }
