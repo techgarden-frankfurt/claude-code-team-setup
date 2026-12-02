@@ -76,14 +76,14 @@ Then try:
 
 ### The service
 
-| Method | Path                 | Notes                                          |
-| ------ | -------------------- | ---------------------------------------------- |
-| GET    | `/health`            |                                                |
-| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done` |
-| POST   | `/tasks`             | `{ "title": "…", "status"?: "…" }`             |
-| GET    | `/tasks/:id`         |                                                |
-| PATCH  | `/tasks/:id`         | `title` and/or `status`                        |
-| DELETE | `/tasks/:id`         |                                                |
+| Method | Path                 | Notes                                                        |
+| ------ | -------------------- | ------------------------------------------------------------ |
+| GET    | `/health`            |                                                              |
+| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done`               |
+| POST   | `/tasks`             | `{ "title": "…", "status"?: "…", "dueDate"?: "YYYY-MM-DD" }` |
+| GET    | `/tasks/:id`         |                                                              |
+| PATCH  | `/tasks/:id`         | `title` and/or `status`                                      |
+| DELETE | `/tasks/:id`         |                                                              |
 
 ### CI setup
 

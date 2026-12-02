@@ -6,6 +6,8 @@ export interface Task {
   id: string;
   title: string;
   status: TaskStatus;
+  /** Calendar date `YYYY-MM-DD`; the key is absent when the task has no due date. */
+  dueDate?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -13,6 +15,7 @@ export interface Task {
 export interface NewTask {
   title: string;
   status?: TaskStatus;
+  dueDate?: string;
 }
 
 export interface TaskPatch {

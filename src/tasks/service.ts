@@ -38,6 +38,8 @@ export class TaskService {
       createdAt: timestamp,
       updatedAt: timestamp,
     };
+    // Set only when given: a task without a due date has no dueDate key at all.
+    if (input.dueDate !== undefined) task.dueDate = input.dueDate;
     this.#tasks.set(task.id, task);
     return task;
   }

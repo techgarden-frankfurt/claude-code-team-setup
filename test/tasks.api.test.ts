@@ -55,6 +55,58 @@ describe('POST /tasks', () => {
     assert.equal(body.details.length, 3);
   });
 
+  it('creates a task with a due date', async () => {
+    const res = await send('/tasks', 'POST', { title: 'File taxes', dueDate: '2027-04-30' });
+    assert.equal(res.status, 201);
+    const task = (await res.json()) as Task;
+    assert.equal(task.dueDate, '2027-04-30');
+    const read = (await (await fetch(`${base}/tasks/${task.id}`)).json()) as Task;
+    assert.equal(read.dueDate, '2027-04-30');
+  });
+
+  it('omits dueDate when none is given', async () => {
+    const task = await createTask('No deadline');
+    assert.ok(!('dueDate' in task));
+  });
+
+  it('accepts a due date in the past', async () => {
+    const res = await send('/tasks', 'POST', { title: 'Overdue', dueDate: '2020-01-15' });
+    assert.equal(res.status, 201);
+    assert.equal(((await res.json()) as Task).dueDate, '2020-01-15');
+  });
+
+  it('accepts a leap day and years before 100', async () => {
+    for (const dueDate of ['2024-02-29', '0050-01-01']) {
+      const res = await send('/tasks', 'POST', { title: 'Edge date', dueDate });
+      assert.equal(res.status, 201, `expected 201 for ${dueDate}`);
+      assert.equal(((await res.json()) as Task).dueDate, dueDate);
+    }
+  });
+
+  it('rejects a malformed or impossible due date', async () => {
+    const invalid = [
+      '2026-2-3',
+      '2026-02-30',
+      '2026-02-29',
+      '2026-04-31',
+      '2026-00-10',
+      '2026-13-01',
+      '2026-02-03T10:00:00Z',
+      '20260203',
+      ' 2026-02-03',
+      null,
+      20260203,
+      true,
+      {},
+    ];
+    for (const dueDate of invalid) {
+      const res = await send('/tasks', 'POST', { title: 'Bad date', dueDate });
+      assert.equal(res.status, 400, `expected 400 for ${JSON.stringify(dueDate)}`);
+      const body = (await res.json()) as { details: string[] };
+      assert.deepEqual(body.details, ['dueDate must be a date in YYYY-MM-DD format']);
+    }
+  });
+
   it('rejects a non-JSON content type', async () => {
     const res = await fetch(`${base}/tasks`, { method: 'POST', body: 'title=x' });
     assert.equal(res.status, 415);
@@ -112,6 +164,17 @@ describe('/tasks/:id', () => {
     const task = await createTask('Patch me');
     const res = await send(`/tasks/${task.id}`, 'PATCH', {});
     assert.equal(res.status, 400);
+  });
+
+  it('rejects dueDate in a patch instead of silently dropping it', async () => {
+    const task = await createTask('Patch my date');
+    const res = await send(`/tasks/${task.id}`, 'PATCH', { dueDate: '2027-01-01' });
+    assert.equal(res.status, 400);
+    assert.deepEqual(((await res.json()) as { details: string[] }).details, [
+      'unknown field: dueDate',
+    ]);
+    const read = (await (await fetch(`${base}/tasks/${task.id}`)).json()) as Task;
+    assert.ok(!('dueDate' in read));
   });
 
   it('returns 404 for an unknown id and 405 for an unsupported method', async () => {
