@@ -36,7 +36,8 @@ claude
    on day one.
 3. Run `/permissions` and `/hooks` and look at what the team configured. Two minutes here
    saves a lot of "why did it ask me that?".
-4. Run `/agents` — you should see `planner`, `reviewer`, `test-writer`, `security-reviewer`.
+4. Ask Claude: "Which subagents, skills and hooks are available in this project?" — the
+   subagents should be `planner`, `reviewer`, `test-writer` and `security-reviewer`.
 
 ## 15–25 min: a real task, end to end
 
