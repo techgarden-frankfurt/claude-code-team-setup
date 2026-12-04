@@ -87,9 +87,12 @@ Then try:
 
 ### CI setup
 
-`ci.yml` works as is. For `claude-review.yml`, add the repository secret
-`ANTHROPIC_API_KEY` (or switch to Bedrock/Vertex per the action's docs) and install the
-Claude GitHub App (`/install-github-app` in Claude Code does both). Then configure branch
+`ci.yml` works as is. `claude-review.yml` authenticates with a **Claude Code OAuth token**:
+run `claude setup-token` locally and store the result as the repository secret
+`CLAUDE_CODE_OAUTH_TOKEN`; the workflow passes it as `claude_code_oauth_token`. To use an
+API key instead, store `ANTHROPIC_API_KEY` and pass it as `anthropic_api_key` (or switch to
+Bedrock/Vertex per the action's docs). Install the Claude GitHub App as well
+(`/install-github-app` in Claude Code sets up the app and the secret). Then configure branch
 protection on `main` as described in [docs/ai-native-sdlc.md](docs/ai-native-sdlc.md#6-merge)
 and fill in `.github/CODEOWNERS`.
 
