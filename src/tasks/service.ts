@@ -38,6 +38,8 @@ export class TaskService {
       createdAt: timestamp,
       updatedAt: timestamp,
     };
+    // Set only when given: a task without a due date has no dueDate key at all.
+    if (input.dueDate !== undefined) task.dueDate = input.dueDate;
     this.#tasks.set(task.id, task);
     return task;
   }
@@ -45,7 +47,11 @@ export class TaskService {
   update(id: string, patch: TaskPatch): Task | undefined {
     const existing = this.#tasks.get(id);
     if (!existing) return undefined;
-    const updated: Task = { ...existing, ...patch, updatedAt: this.#clock.now().toISOString() };
+    const { dueDate, ...rest } = patch;
+    const updated: Task = { ...existing, ...rest, updatedAt: this.#clock.now().toISOString() };
+    // Spreading would store dueDate: null; a cleared due date drops the key instead.
+    if (dueDate === null) delete updated.dueDate;
+    else if (dueDate !== undefined) updated.dueDate = dueDate;
     this.#tasks.set(id, updated);
     return updated;
   }

@@ -41,14 +41,18 @@ CLAUDE.md                      team instructions: architecture, conventions, DoD
 src/                           example service: http/ → tasks/ (domain)
 test/                          API tests + tests for the hooks themselves
 docs/
+  README.md                    index: one line per doc, plus the workflow with its gates
   ai-native-sdlc.md            spec → plan → implement → review → test → deploy, with gates
   guardrails.md                which guardrails, why, sandboxing options
   onboarding.md                productive in 30 minutes
   pairing-guide.md             how I pair with developers, typical hurdles
   rollout-plan.md              two pilot teams over five months, metrics, handover
   mcp-setup.md                 activating GitHub and Atlassian MCP locally
+  how-this-was-built.md        how this repository was built with Claude Code, original prompt
   adr/                         architecture decision records
 ```
+
+All docs at a glance, with one line each: [docs/README.md](docs/README.md).
 
 ## Quick start
 
@@ -77,20 +81,26 @@ Then try:
 
 ### The service
 
-| Method | Path                 | Notes                                          |
-| ------ | -------------------- | ---------------------------------------------- |
-| GET    | `/health`            |                                                |
-| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done` |
-| POST   | `/tasks`             | `{ "title": "…", "status"?: "…" }`             |
-| GET    | `/tasks/:id`         |                                                |
-| PATCH  | `/tasks/:id`         | `title` and/or `status`                        |
-| DELETE | `/tasks/:id`         |                                                |
+| Method | Path                 | Notes                                                            |
+| ------ | -------------------- | ---------------------------------------------------------------- |
+| GET    | `/health`            |                                                                  |
+| GET    | `/tasks?status=done` | optional filter: `open`, `in_progress`, `done`                   |
+| POST   | `/tasks`             | `{ "title": "…", "status"?: "…", "dueDate"?: "YYYY-MM-DD" }`     |
+| GET    | `/tasks/:id`         |                                                                  |
+| PATCH  | `/tasks/:id`         | any of `title`, `status`, `dueDate`; `"dueDate": null` clears it |
+| DELETE | `/tasks/:id`         |                                                                  |
+
+`dueDate` is a calendar date (`YYYY-MM-DD`, past dates allowed). A task without one has no
+`dueDate` field in responses. `null` is accepted only on PATCH, to clear the date.
 
 ### CI setup
 
-`ci.yml` works as is. For `claude-review.yml`, add the repository secret
-`ANTHROPIC_API_KEY` (or switch to Bedrock/Vertex per the action's docs) and install the
-Claude GitHub App (`/install-github-app` in Claude Code does both). Then configure branch
+`ci.yml` works as is. `claude-review.yml` authenticates with a **Claude Code OAuth token**:
+run `claude setup-token` locally and store the result as the repository secret
+`CLAUDE_CODE_OAUTH_TOKEN`; the workflow passes it as `claude_code_oauth_token`. To use an
+API key instead, store `ANTHROPIC_API_KEY` and pass it as `anthropic_api_key` (or switch to
+Bedrock/Vertex per the action's docs). Install the Claude GitHub App as well
+(`/install-github-app` in Claude Code sets up the app and the secret). Then configure branch
 protection on `main` as described in [docs/ai-native-sdlc.md](docs/ai-native-sdlc.md#6-merge)
 and fill in `.github/CODEOWNERS`.
 
