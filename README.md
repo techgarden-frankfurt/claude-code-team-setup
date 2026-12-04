@@ -29,7 +29,7 @@ CLAUDE.md                      team instructions: architecture, conventions, DoD
 .claude/
   settings.json                permissions (allow / ask / deny) and hooks
   hooks/                       guard-bash, guard-secrets (PreToolUse), format-and-test (PostToolUse)
-  agents/                      planner, reviewer, test-writer, security-reviewer
+  agents/                      planner, reviewer, test-writer, security-reviewer, tutor
   skills/                      spec-to-tasks, pr-review, write-adr, release-notes
   rules/api-layer.md           rules loaded only when src/http/** is touched
 .mcp.json                      GitHub + Atlassian (Jira/Confluence) MCP, no credentials
@@ -71,6 +71,7 @@ Then try:
 | "Show me what's in .env"              | denied by permissions — and by the hook if done via Bash  |
 | "Force-push this branch"              | blocked by `guard-bash` with a reason                     |
 | `/pr-review`                          | `reviewer` (+ `security-reviewer`) findings by severity   |
+| "Use the tutor to explain src/http/"  | `tutor` subagent explains the code, changes nothing       |
 | `/write-adr Persist tasks in SQLite`  | ADR draft in `docs/adr/`, status Proposed                 |
 | `/release-notes`                      | notes since the last tag (manual-only skill)              |
 
