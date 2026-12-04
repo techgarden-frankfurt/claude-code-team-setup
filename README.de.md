@@ -20,7 +20,8 @@ Die ausführliche englische Fassung steht in [README.md](README.md).
   - Fehler gehen direkt an Claude zurück.
   - Die Hooks sind selbst getestet, und zwar in beide Richtungen: was blockiert werden muss
     und was weiter funktionieren muss.
-- **Subagents:** `planner`, `reviewer`, `test-writer`, `security-reviewer`
+- **Subagents:** `planner`, `reviewer`, `test-writer`, `security-reviewer`, `tutor`
+  (erklärt neuen Teammitgliedern Code und Setup, ändert nichts)
 - **Skills:** `/spec-to-tasks`, `/pr-review`, `/write-adr`, `/release-notes`
 - **`.mcp.json`:** GitHub und Atlassian (Jira/Confluence) ohne Zugangsdaten. GitHub liest
   ein Token aus der Umgebungsvariable `GITHUB_PAT`, Atlassian meldet sich per OAuth im
