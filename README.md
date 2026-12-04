@@ -41,14 +41,18 @@ CLAUDE.md                      team instructions: architecture, conventions, DoD
 src/                           example service: http/ → tasks/ (domain)
 test/                          API tests + tests for the hooks themselves
 docs/
+  README.md                    index: one line per doc, plus the workflow with its gates
   ai-native-sdlc.md            spec → plan → implement → review → test → deploy, with gates
   guardrails.md                which guardrails, why, sandboxing options
   onboarding.md                productive in 30 minutes
   pairing-guide.md             how I pair with developers, typical hurdles
   rollout-plan.md              two pilot teams over five months, metrics, handover
   mcp-setup.md                 activating GitHub and Atlassian MCP locally
+  how-this-was-built.md        how this repository was built with Claude Code, original prompt
   adr/                         architecture decision records
 ```
+
+All docs at a glance, with one line each: [docs/README.md](docs/README.md).
 
 ## Quick start
 
