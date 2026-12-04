@@ -36,8 +36,8 @@ claude
    on day one.
 3. Run `/permissions` and `/hooks` and look at what the team configured. Two minutes here
    saves a lot of "why did it ask me that?".
-4. Run `/agents` — you should see `planner`, `reviewer`, `test-writer`, `security-reviewer`
-   and `tutor`.
+4. Ask Claude: "Which subagents, skills and hooks are available in this project?" — the
+   subagents should be `planner`, `reviewer`, `test-writer`, `security-reviewer` and `tutor`.
 5. Ask: "Use the tutor to explain how a request reaches `src/tasks/`." It reads the code,
    explains it with file references and ends with three questions to check yourself.
 
